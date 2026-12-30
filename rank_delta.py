@@ -94,7 +94,10 @@ def main(argv=None):
         report = compare(json.loads(args.input.read_text(encoding="utf-8-sig")), args.k)
     except (OSError, ValueError) as err:
         parser.error(str(err))
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    # Redirected stdout can use a legacy code page even for UTF-8 input.
+    encoding = getattr(sys.stdout, "encoding", None)
+    escape_ids = encoding not in (None, "utf-8", "utf8")
+    print(json.dumps(report, ensure_ascii=escape_ids, indent=2))
     dropped = limit is not None and report["metrics"]["ndcg"]["delta"] < -limit - 1e-12
     return int(
         dropped or (args.fail_on_lost and any(c["lost"] for c in report["cases"]))
