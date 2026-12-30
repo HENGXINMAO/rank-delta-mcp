@@ -25,6 +25,19 @@ python rank_delta.py demo.json -k 2 --max-ndcg-drop 0.01 --fail-on-lost
 
 Exit 0 passes the chosen gates. Exit 1 reports a regression (expected above). Exit 2 indicates invalid input. The drop limit is absolute on a 0–1 scale.
 
+## Compare public GitHub searches
+
+Use the optional `github_rankings.py` CLI to see whether changing a search query drops a known issue or pull request from the top results. For example, compare title and body searches against [PR #1](https://github.com/HENGXINMAO/rank-delta-mcp/pull/1).
+
+```sh
+python github_rankings.py HENGXINMAO/rank-delta-mcp --kind pr --base "Unicode in:title" --trial "Unicode in:body" --relevant 1 -k 5 > rankings.json
+python rank_delta.py rankings.json -k 5 --fail-on-lost
+```
+
+Use `--kind issue` (default) or `--kind pr`. Supply one or more relevant numbers from that repository, such as `--relevant 12 34`. Keep the same `-k` (1–100) for both commands. Record the JSON for reproducible scoring as live rankings can change.
+
+Only the capture command sends the repository, search terms, item type and result limit to the [GitHub Search API](https://docs.github.com/en/rest/search/search#search-issues-and-pull-requests). It uses public, unauthenticated requests. Keep private information out of queries. Relevance labels stay local. A failed or incomplete search exits with code 2 and produces no fixture. Check that capture succeeded before scoring.
+
 ## MCP
 
 In an isolated environment run `python -m pip install -r requirements.txt`. Configure your stdio client to launch that interpreter with the absolute path to `server.py`. Call `compare_rankings` with `rows` and `k`. The tool accepts inline data only. Use anonymized IDs when sending inputs to hosted assistants.
