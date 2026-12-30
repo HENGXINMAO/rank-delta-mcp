@@ -1,6 +1,8 @@
 import io
+import json
 import unittest
 from contextlib import redirect_stdout
+from unittest.mock import patch
 
 from rank_delta import compare, main
 
@@ -47,6 +49,23 @@ class CompareTest(unittest.TestCase):
                 compare(rows)
         with self.assertRaises(ValueError):
             compare([pair()], 0)
+
+    def test_redirected_unicode_report(self):
+        query, doc = "检索🐱", "指南🌏"
+        for trial, expected in (([doc], 0), ([], 1)):
+            with self.subTest(trial=trial):
+                row = pair(id=query, relevant=[doc], base=[doc], trial=trial)
+                output = io.BytesIO()
+                with (
+                    patch("pathlib.Path.read_text", return_value=json.dumps([row])),
+                    io.TextIOWrapper(output, encoding="ascii", write_through=True) as stream,
+                    redirect_stdout(stream),
+                ):
+                    code = main(["input.json", "--fail-on-lost"])
+                    case = json.loads(output.getvalue())["cases"][0]
+                self.assertEqual(code, expected)
+                self.assertEqual(case["id"], query)
+                self.assertEqual(case["lost"], [] if trial else [doc])
 
     def test_gate(self):
         with redirect_stdout(io.StringIO()):
