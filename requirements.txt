@@ -1,0 +1,2 @@
+# Only needed for the stdio tool
+mcp>=1.9,<2

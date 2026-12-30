@@ -1,0 +1,5 @@
+[
+  {"id":"returns","relevant":["policy","shipping"],"base":["policy","shipping"],"trial":["policy","policy","shipping"]},
+  {"id":"account","relevant":["billing"],"base":["terms","login"],"trial":["billing","terms"]},
+  {"id":"search","relevant":["filters"],"base":["filters"],"trial":["index","filters"]}
+]
